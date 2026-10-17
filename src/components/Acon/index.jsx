@@ -231,10 +231,10 @@ const Wrap = styled.span`
     color: var(--ant-primary-color-hover);
   }
 `;
-export default function Acon({ icon, size = 24, color, fill, spin = false, rotate, title, hidden, onPointerDown, ...props }) {
+export default function Acon({ icon, size = 24, color, fill, spin = false, rotate, title, hidden, onPointerDown, onClick, ...props }) {
   const Icon = Map[icon] || CircleQuestionMark;
   if (!hidden) {
-    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} onPointerDown={onPointerDown} >
+    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} onClick={onClick} >
       <Icon name={icon} style={{ transform: `rotate(${props.rotate || 0})`, color: color || 'black', fill: fill, ...props.innerStyle }} size={size} />
       {title}
     </Wrap>
