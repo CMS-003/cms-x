@@ -220,12 +220,12 @@ export default function VideoPage(props) {
     const collected = local.resource.counter.collected
     try {
       const resp = collected
-        ? await apis.fetchAPI('post', '/gw/api/v1/gatling/pJFc2GC9W', { resource_id: local.resource._id })
-        : await apis.fetchAPI('post', '/gw/api/v1/gatling/jw-KAgBzI', {
-          resource_id: local.resource._id,
-          resource_type: local.resource.type,
+        ? await apis.fetchAPI('delete', `/gw/user/collect/${local.resource.type}/${local.resource._id}`)
+        : await apis.fetchAPI('post', '/gw/user/collect', {
+          res_id: local.resource._id,
+          res_type: local.resource.type,
           title: local.resource.title,
-          cover: local.resource.poster,
+          cover: local.resource.poster || local.resource.thumbnail,
         });
       if (resp.code !== 0) {
         return ShowLogin({ router })
@@ -241,7 +241,7 @@ export default function VideoPage(props) {
   }, [])
   const getRecommends = useCallback(async () => {
     try {
-      const resp = await apis.fetchAPI('get', '/gw/api/v1/gatling/XKjvJJ6rV')
+      const resp = await apis.fetchAPI('get', '/gw/api/v1/public/recommend')
       if (resp.code === 0) {
         local.setValue('recommends', resp.data.items);
       }
@@ -252,7 +252,7 @@ export default function VideoPage(props) {
   const inputRef = useRef(null)
   const getComments = useCallback(async () => {
     try {
-      const resp = await shttp.get(`/gw/message/comment/resource/${props.id}`)
+      const resp = await shttp.get(`/gw/express/comment/resource/${props.id}`)
       if (resp.code === 0) {
         local.setValue('comments', resp.data.list)
       }
@@ -262,7 +262,7 @@ export default function VideoPage(props) {
   })
   const sendComment = useCallback(async (data) => {
     try {
-      const resp = await shttp.post(`/gw/message/comment`, data)
+      const resp = await shttp.post(`/gw/express/comment`, data)
       if (resp.code === 0) {
         await getComments();
       }
@@ -435,7 +435,7 @@ export default function VideoPage(props) {
                     </Visible>
                   </Fragment>) : null
                 }
-                {store.app.direction === 'portrait' && <Recommend recommends={local.recommends} style={{ height: 'auto' }} />}
+                {store.app.direction === 'portrait' && <Recommend recommends={local.recommends} />}
               </Swiper.Item>
               <Swiper.Item style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ flex: 1, overflow: 'auto' }}>

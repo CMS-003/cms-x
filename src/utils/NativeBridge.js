@@ -44,7 +44,7 @@ const NativeBridge = {
   },
   /**
    * 锁定或解锁屏幕旋转
-   * @param {bool} lock 
+   * @param {boolean} lock
    */
   async lockScreen(lock) {
     return this.call('lockScreen', { lock })

@@ -124,7 +124,7 @@ function sendMessage(data) {
 
 async function toggleFollow(follow, user_id) {
   try {
-    follow ? await shttp.delete(`/gw/user/interaction/follow/${user_id}`) : await shttp.post(`/gw/user/interaction/follow/${user_id}`)
+    follow ? await shttp.delete(`/gw/user/follow/user/${user_id}`) : await shttp.post(`/gw/user/follow/user/${user_id}`)
   } catch (e) {
 
   }
