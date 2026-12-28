@@ -107,7 +107,7 @@ export default function User({ template, id }) {
               if (store.user.info._id !== local.user._id) {
                 return <Button
                   size='mini'
-                  color={local.user.counted.followed ? 'warning' : 'primary'}
+                  color={local.user?.counted?.followed ? 'warning' : 'primary'}
                   style={{ marginRight: 10 }}
                   onClick={async (e) => {
                     e.preventDefault();
@@ -117,7 +117,7 @@ export default function User({ template, id }) {
                       local.user.counted.followed = local.user.counted.followed ? 0 : 1;
                     })
                   }}
-                >{local.user.counted.followed ? '取消关注' : '关注'}</Button>
+                >{local.user?.counted?.followed ? '取消关注' : '关注'}</Button>
               }
             }}</Observer>
           </FullWidth>

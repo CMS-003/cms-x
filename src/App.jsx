@@ -34,6 +34,7 @@ function App() {
         }
       }
     } catch (e) {
+      console.log(e)
       local.isError = true
     }
     store.app.setBoot(false)
@@ -64,7 +65,9 @@ function App() {
           left: 0,
           right: 0,
           height: '100vh',
-          backgroundImage: `url(/${AppName}/logo.png)`
+          backgroundImage: `url(/${AppName}/logo.png)`,
+          backgroundPosition: 'center',
+          backgroundSize: 'cover',
         }}>
 
         </CenterXY>

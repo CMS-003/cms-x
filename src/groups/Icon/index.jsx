@@ -7,7 +7,9 @@ import { toJS } from "mobx";
 export default function Icon({ self }) {
   const router = useRouter();
   return <Observer>{() => (
-    <Acon icon={self.icon} title={self.title} color={'black'} outerStyle={toJS(self.style)} size={self.attrs.size || 20} onPointerDown={() => {
+    <Acon icon={self.icon} title={self.title} color={'black'} outerStyle={toJS(self.style)} size={self.attrs.size || 20} onClick={(e) => {
+      e.preventDefault()
+      e.stopPropagation();
       if (self.widget.action === 'GOTO_PAGE') {
         if (self.attrs.auth && !store.user.isLogin) {
           const handler = Dialog.show({

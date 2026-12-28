@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "checkJs": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ESNext",
+    "jsx": "react-jsx",
+    "ignoreDeprecations":"6.0",
+    "baseUrl": "src",
+    "paths": {
+      "@/*": ["*"],
+      "@app/adaptor": ["apps/default/adaptor.jsx"],
+      "@app/*": ["apps/*"],
+      "@components/*": ["components/*"],
+      "@components": ["components"],
+      "@utils/*": ["utils/*"],
+      "@utils": ["utils"]
+    }
+  },
+  "include": ["src/**/*", "globals.d.ts"],
+  "exclude": ["node_modules", "dist", "demo", "hentai", "fs", "fengshows"]
+}

@@ -1,4 +1,4 @@
-import Icon from '@ant-design/icons'
+import Icon, { RightOutlined } from '@ant-design/icons'
 import { browser } from '@/utils';
 
 import svgSystem from '@/theme/icon/system.svg?react'
@@ -155,6 +155,7 @@ const Map = {
   Move,
   MoveLeft,
   MoveRight,
+  right: RightOutlined,
 
   ThumbsUp,
   MessageCircleMore,
@@ -231,10 +232,10 @@ const Wrap = styled.span`
     color: var(--ant-primary-color-hover);
   }
 `;
-export default function Acon({ icon, size = 24, color, fill, spin = false, rotate, title, hidden, onPointerDown, ...props }) {
+export default function Acon({ icon, size = 24, color, fill, spin = false, rotate, title, hidden, onPointerDown, onClick, ...props }) {
   const Icon = Map[icon] || CircleQuestionMark;
   if (!hidden) {
-    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} onPointerDown={onPointerDown} >
+    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} onClick={onClick || onPointerDown} >
       <Icon name={icon} style={{ transform: `rotate(${props.rotate || 0})`, color: color || 'black', fill: fill, ...props.innerStyle }} size={size} />
       {title}
     </Wrap>

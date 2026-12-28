@@ -47,12 +47,12 @@ export default function PostPage(props) {
         local.resource.counter.collected = !collected
       })
       const resp = collected
-        ? await apis.fetchAPI('post', '/gw/api/v1/gatling/pJFc2GC9W', { resource_id: local.resource._id })
-        : await apis.fetchAPI('post', '/gw/api/v1/gatling/jw-KAgBzI', {
-          resource_id: local.resource._id,
-          resource_type: local.resource.type,
+        ? await apis.fetchAPI('delete', `/gw/user/collect/${local.resource.type}/${local.resource._id}`)
+        : await apis.fetchAPI('post', '/gw/user/collect', {
+          res_id: local.resource._id,
+          res_type: local.resource.type,
           title: local.resource.title,
-          cover: local.resource.poster,
+          cover: local.resource.poster || local.resource.thumbnail,
         });
       if (resp.code === 0) {
 

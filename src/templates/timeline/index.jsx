@@ -99,7 +99,7 @@ export default function Followee({ template }) {
     try {
       local.setData('loading', true)
       const resp = await shttp({
-        url: `/gw/user/feed?page=${local.page}&size=${local.size}`,
+        url: `/gw/user/timeline?page=${local.page}&size=${local.size}`,
       });
       if (resp.code === 0) {
         local.setData('hasMore', resp.data.list.length === local.size)

@@ -4,7 +4,7 @@ import App from './app'
 import Template from './template'
 import storage from '../utils/storage';
 
-storage.prefix = `${App}_`
+storage.prefix = `cms:`
 
 const Store = types.model('store', {
   app: App,
