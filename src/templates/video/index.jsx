@@ -4,11 +4,12 @@ import _ from 'lodash'
 import { runInAction } from "mobx";
 import { Observer, useLocalObservable } from "mobx-react-lite";
 import styled from "styled-components";
-import { Ellipsis, Space, Tag, Tabs, Swiper, Empty, Input, Popup } from "antd-mobile";
+import { Ellipsis, Space, Tag, Tabs, Swiper, Empty, Input, Popup, Dialog } from "antd-mobile";
 import { apis, store, ResourceItem, readableTime, shttp } from '@/global.js';
 import { Acon, PageList, Player, SafeArea, Visible, FullHeight, FullHeightAuto, FullHeightFix, FullWidth, FullWidthAuto, FullWidthFix } from "@/components";
 import { isLandscape } from "@/utils";
 import { useRouter } from '@/global.js';
+import ShowLogin from "../../components/ShowLogin";
 
 const Title = styled.h1`
   font-size: 1.4em;
@@ -131,7 +132,7 @@ function CommentReply({ comment }) {
             <Space style={{ margin: '5px 0 10px', gap: 10 }}>
               <Acon icon='ThumbsUp' size={18} color={'grey'} />
               <Acon icon='ThumbsUp' size={18} color={'grey'} outerStyle={{ transform: 'rotate(180deg)' }} />
-              <Acon icon='Comment' size={18} color={'grey'} onClick={() => {
+              <Acon icon='Comment' size={18} color={'grey'} onPointerDown={() => {
                 runInAction(() => {
                   local.reply_pid = v._id;
                   local.reply_user = v.user;
@@ -213,16 +214,22 @@ export default function VideoPage(props) {
 
   }, [local, props.id])
   const toggleStar = useCallback(async () => {
+    if (!store.user.isLogin) {
+      return ShowLogin({ router })
+    }
     const collected = local.resource.counter.collected
     try {
       const resp = collected
-        ? await apis.fetchAPI('post', '/gw/api/gatling/pJFc2GC9W', { resource_id: local.resource._id })
-        : await apis.fetchAPI('post', '/gw/api/gatling/jw-KAgBzI', {
+        ? await apis.fetchAPI('post', '/gw/api/v1/gatling/pJFc2GC9W', { resource_id: local.resource._id })
+        : await apis.fetchAPI('post', '/gw/api/v1/gatling/jw-KAgBzI', {
           resource_id: local.resource._id,
           resource_type: local.resource.type,
           title: local.resource.title,
           cover: local.resource.poster,
         });
+      if (resp.code !== 0) {
+        return ShowLogin({ router })
+      }
       runInAction(() => {
         local.resource.counter.collected = resp.code === 0 ? !collected : collected;
       })
@@ -234,7 +241,7 @@ export default function VideoPage(props) {
   }, [])
   const getRecommends = useCallback(async () => {
     try {
-      const resp = await apis.fetchAPI('get', '/gw/api/gatling/XKjvJJ6rV')
+      const resp = await apis.fetchAPI('get', '/gw/api/v1/gatling/XKjvJJ6rV')
       if (resp.code === 0) {
         local.setValue('recommends', resp.data.items);
       }
@@ -245,7 +252,7 @@ export default function VideoPage(props) {
   const inputRef = useRef(null)
   const getComments = useCallback(async () => {
     try {
-      const resp = await shttp.get(`/gw/express/comment/resource/${props.id}`)
+      const resp = await shttp.get(`/gw/message/comment/resource/${props.id}`)
       if (resp.code === 0) {
         local.setValue('comments', resp.data.list)
       }
@@ -255,7 +262,7 @@ export default function VideoPage(props) {
   })
   const sendComment = useCallback(async (data) => {
     try {
-      const resp = await shttp.post(`/gw/express/comment`, data)
+      const resp = await shttp.post(`/gw/message/comment`, data)
       if (resp.code === 0) {
         await getComments();
       }
@@ -271,8 +278,8 @@ export default function VideoPage(props) {
     getDetail();
     return () => {
       apis.createHistory({
-        resource_id: props.id,
-        resource_type: local.resource.type,
+        res_id: props.id,
+        res_type: local.resource.type,
         total: local.resource.size,
         watched: local.latest_time,
       })
@@ -338,7 +345,34 @@ export default function VideoPage(props) {
                         <TxtOmit>{local.resource.uname}</TxtOmit>
                       </ItemWrap>
                       <span>{dayjs(local.resource.publishedAt).format('YYYY年MM月日DD HH:mm')}</span>
-                      <Acon icon='Star' color='pink' size={24} fill={local.resource.counter.collected ? 'pink' : 'transparent'} onClick={toggleStar} />
+                      <Acon icon='Star' color='pink' size={24} fill={local.resource.counter.collected ? 'pink' : 'transparent'} onPointerDown={() => {
+                        if (!store.user.isLogin) {
+                          const handler = Dialog.show({
+                            content: '需要登录',
+                            actions: [[
+                              {
+                                key: 'cancel',
+                                text: '取消',
+                                style: { color: '#9b9b9b', backgroundColor: '#eee' },
+                                onClick() {
+                                  handler.close()
+                                }
+                              },
+                              {
+                                key: 'confirm',
+                                text: '去登录',
+                                style: { color: '#2097c7' },
+                                onClick() {
+                                  handler.close()
+                                  router.pushView('sign-in')
+                                }
+                              },
+                            ]]
+                          })
+                          return;
+                        }
+                        toggleStar()
+                      }} />
                     </FullWidth>
                     <Ellipsis content={local.resource.content} rows={2}
                       expandText='展开'
@@ -423,7 +457,7 @@ export default function VideoPage(props) {
                           <Space style={{ margin: '5px 0 10px', gap: 10 }}>
                             <Acon icon='ThumbsUp' size={18} color={'grey'} />
                             <Acon icon='ThumbsUp' size={18} color={'grey'} outerStyle={{ transform: 'rotate(180deg)' }} />
-                            <Acon icon='MessageCircleMore' size={18} color={'grey'} onClick={() => {
+                            <Acon icon='MessageCircleMore' size={18} color={'grey'} onPointerDown={() => {
                               runInAction(() => {
                                 local.reply_pid = v._id;
                                 local.reply_user = v.user;

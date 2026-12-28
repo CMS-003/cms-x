@@ -13,6 +13,12 @@ function getApi(rawUrl, additionalQuery) {
   const params = new URLSearchParams(url.search);
   for (const [key, value] of Object.entries(additionalQuery)) {
     params.set(key, value); // 会覆盖已有 key
+    if (key === 'page' && (value === 1 || value === '1')) {
+      params.delete(key)
+    }
+    if (value === '') {
+      params.delete(key)
+    }
   }
 
   url.search = params.toString();
@@ -44,6 +50,12 @@ function getPageComponents(id, page = 1, size = 8) {
 function getResourceDetail(id) {
   return shttp({
     url: `/gw/api/v1/public/resource/${id}`,
+  });
+}
+
+function getResourceByQuery(query) {
+  return shttp({
+    url: `/gw/api/v1/public/search-by-query${qs.stringify(query, { addQueryPrefix: true })}`,
   });
 }
 
@@ -119,10 +131,10 @@ async function toggleFollow(follow, user_id) {
 }
 
 async function createHistory(data) {
-  return shttp.post('/gw/api/v1/public/history', data)
+  return shttp.post('/gw/user/history', data)
 }
 async function removeHistory(id) {
-  return shttp.delete(`/gw/api/v1/public/history/${id}`);
+  return shttp.delete(`/gw/user/history/${id}`);
 }
 
 function getCompilationList(query) {
@@ -155,6 +167,7 @@ const apis = {
   },
   getResourceDetail,
   getResourceList,
+  getResourceByQuery,
   fetchAPI,
   signIn,
   signOut,

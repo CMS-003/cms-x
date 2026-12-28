@@ -1,28 +1,28 @@
 import Icon from '@ant-design/icons'
 import { browser } from '@/utils';
 
-import svgSystem from '@/theme/icon/system.svg'
-import svgAt from '@/theme/icon/at.svg'
-import svgComment from '@/theme/icon/comment.svg'
-import svgThumb from '@/theme/icon/thumb.svg'
-import svgExpression from '@/theme/icon/expression.svg'
-import svgVoice from '@/theme/icon/voice.svg'
+import svgSystem from '@/theme/icon/system.svg?react'
+import svgAt from '@/theme/icon/at.svg?react'
+import svgComment from '@/theme/icon/comment.svg?react'
+import svgThumb from '@/theme/icon/thumb.svg?react'
+import svgExpression from '@/theme/icon/expression.svg?react'
+import svgVoice from '@/theme/icon/voice.svg?react'
 import svgVideoBroken from '@/theme/icon/video-broken.svg?react'
 
-import fanjuSVG from '@/theme/channel/fanju.svg'
-import movieSVG from '@/theme/channel/movie.svg'
-import animeSVG from '@/theme/channel/video.svg'
-import imageSVG from '@/theme/channel/image.svg'
-import novelSVG from '@/theme/channel/novel.svg'
-import videoSVG from '@/theme/channel/video.svg'
-import postsSVG from '@/theme/channel/posts.svg'
-import musicSVG from '@/theme/channel/music.svg'
-import zixunSVG from '@/theme/channel/news.svg'
-import foodsSVG from '@/theme/channel/foods.svg'
-import comicSVG from '@/theme/channel/comic.svg'
-import lifeSVG from '@/theme/channel/life.svg'
-import personSVG from '@/theme/channel/person.svg'
-import pixivSVG from '@/theme/channel/pixiv.svg'
+import fanjuSVG from '@/theme/channel/fanju.svg?react'
+import movieSVG from '@/theme/channel/movie.svg?react'
+import animeSVG from '@/theme/channel/video.svg?react'
+import imageSVG from '@/theme/channel/image.svg?react'
+import novelSVG from '@/theme/channel/novel.svg?react'
+import videoSVG from '@/theme/channel/video.svg?react'
+import postsSVG from '@/theme/channel/posts.svg?react'
+import musicSVG from '@/theme/channel/music.svg?react'
+import zixunSVG from '@/theme/channel/news.svg?react'
+import foodsSVG from '@/theme/channel/foods.svg?react'
+import comicSVG from '@/theme/channel/comic.svg?react'
+import lifeSVG from '@/theme/channel/life.svg?react'
+import personSVG from '@/theme/channel/person.svg?react'
+import pixivSVG from '@/theme/channel/pixiv.svg?react'
 
 import {
   Upload,
@@ -231,11 +231,11 @@ const Wrap = styled.span`
     color: var(--ant-primary-color-hover);
   }
 `;
-export default function Acon({ icon, size = 24, color, spin = false, rotate, title, hidden, onClick, ...props }) {
+export default function Acon({ icon, size = 24, color, fill, spin = false, rotate, title, hidden, onPointerDown, ...props }) {
   const Icon = Map[icon] || CircleQuestionMark;
   if (!hidden) {
-    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} {...(browser.getPlatformType() === 'pc' ? { onClick: onClick } : { onTouchEnd: onClick })} >
-      <Icon name={icon} style={{ transform: `rotate(${props.rotate || 0})`, color: color || 'black', ...props.innerStyle }} size={size} />
+    return <Wrap style={{ color: color || 'white', ...props.outerStyle }} onPointerDown={onPointerDown} >
+      <Icon name={icon} style={{ transform: `rotate(${props.rotate || 0})`, color: color || 'black', fill: fill, ...props.innerStyle }} size={size} />
       {title}
     </Wrap>
   }
