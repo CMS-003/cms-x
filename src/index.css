@@ -58,6 +58,19 @@ html.ios-pwa .safe-area-top {
   background: #000 !important;
 }
 
+/* 全局固定纯黑顶栏：路由切换 / 未包 SafeArea 的页面也不会露出浅色导致毛玻璃透出 */
+html.ios-pwa::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(env(safe-area-inset-top), 59px);
+  background: #000;
+  z-index: 900;
+  pointer-events: none;
+}
+
 html.ios-pwa .safe-area-bottom {
   background: #fff !important;
 }
