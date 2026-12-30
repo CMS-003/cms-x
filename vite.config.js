@@ -26,13 +26,13 @@ export default defineConfig(({ command, mode }) => {
     name: env.APP_NAME,
     short_name: env.APP_NAME,
     description: '应用描述',
-    theme_color: '#ffffff',
+    theme_color: '#000000',
     background_color: "#ffffff",
     orientation: "portrait",
     start_url: `/${env.APP_NAME}/`,
     id: env.APP_NAME,
     scope: `/`,
-    display: "fullscreen",
+    display: "standalone",
     icons: [
       {
         "src": "logo.png",

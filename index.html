@@ -4,11 +4,12 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" href="/logo.png" />
+  <!-- 不设 viewport-fit=cover：视口从状态栏下方开始，避免 iOS 27 PWA 毛玻璃压住顶部图标 -->
   <meta name="viewport"
-    content="width=device-width, initial-scale=1, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <!-- iOS 独立 PWA 状态栏：不透明白底黑字，避免 black-translucent 的半透明毛玻璃 -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#ffffff" />
+    content="width=device-width, initial-scale=1, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- iOS 独立 PWA 状态栏：不透明黑底白字，彻底去掉白色毛玻璃 -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#000000" />
   <meta name="description" content="Web site created using create-react-app" />
   <link rel="apple-touch-icon" href="/logo.png" />
   <!-- <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
