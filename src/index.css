@@ -25,8 +25,8 @@ html, body {
   height: 100dvh;
 }
 
-/* iOS PWA：状态栏毛玻璃采样页面顶部颜色，顶栏垫片与页面底色一律纯黑 */
-@media (display-mode: standalone) {
+/* iOS PWA：fullscreen 下隐藏系统状态栏（无液态玻璃），由页面自绘纯黑顶栏与白色底栏 */
+@media (display-mode: standalone), (display-mode: fullscreen) {
   html, body, #root {
     background-color: #000;
   }

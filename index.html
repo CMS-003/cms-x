@@ -18,8 +18,12 @@
   <script>eruda.init();</script> -->
   <title>demo</title>
   <script>
-    // iOS 主屏 PWA 标记：配合 CSS 强制顶栏纯黑，避免状态栏毛玻璃采样到白色
-    if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+    // iOS 主屏 PWA 标记：配合 CSS 自绘纯黑不透明顶栏
+    if (
+      window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches
+    ) {
       document.documentElement.classList.add('ios-pwa');
     }
   </script>

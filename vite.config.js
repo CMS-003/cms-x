@@ -32,7 +32,7 @@ export default defineConfig(({ command, mode }) => {
     start_url: `/${env.APP_NAME}/`,
     id: env.APP_NAME,
     scope: `/`,
-    display: "standalone",
+    display: "fullscreen",
     icons: [
       {
         "src": "logo.png",
