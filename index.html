@@ -4,27 +4,34 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" href="/logo.png" />
-  <!-- 必须带 viewport-fit=cover，否则 env(safe-area-inset-bottom) 恒为 0，底部安全区会消失 -->
   <meta name="viewport"
     content="width=device-width, initial-scale=1, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <!-- iOS 27 PWA 状态栏是系统毛玻璃，无法用 black 强制不透明；改用 black-translucent 并让顶栏垫片采样纯黑 -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#000000" />
+  <!-- iOS 独立 PWA 状态栏：不透明白底黑字，避免 black-translucent 的半透明毛玻璃 -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#ffffff" />
   <meta name="description" content="Web site created using create-react-app" />
   <link rel="apple-touch-icon" href="/logo.png" />
   <!-- <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
   <script>eruda.init();</script> -->
   <title>demo</title>
   <script>
-    // iOS 主屏 PWA 标记：配合 CSS 自绘纯黑不透明顶栏
-    if (
-      window.navigator.standalone === true ||
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches
-    ) {
-      document.documentElement.classList.add('ios-pwa');
+    function updateSafeAreaPadding() {
+      let angle;
+      // 优先使用现代API
+      if (screen.orientation && typeof screen.orientation.angle === 'number') {
+        angle = screen.orientation.angle;
+      } else if (typeof window.orientation === 'number') {
+        angle = window.orientation;
+      } else {
+        angle = 0; // fallback
+      }
+    }
+    // 初始化
+    updateSafeAreaPadding();
+    // 监听方向变化
+    window.addEventListener('orientationchange', updateSafeAreaPadding);
+    if (screen.orientation) {
+      screen.orientation.addEventListener('change', updateSafeAreaPadding);
     }
   </script>
 </head>

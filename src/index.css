@@ -25,66 +25,6 @@ html, body {
   height: 100dvh;
 }
 
-/* iOS PWA：fullscreen 下隐藏系统状态栏（无液态玻璃），由页面自绘纯黑顶栏与白色底栏 */
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  html, body, #root {
-    background-color: #000;
-  }
-  .safe-area-top {
-    background: #000 !important;
-  }
-  /* 底部与白色 TabBar/页面底色衔接，避免黑底透出割裂 */
-  .safe-area-bottom {
-    background: #fff !important;
-  }
-  .safe-area-bottom[data-auto-bot='1'] {
-    padding-bottom: max(env(safe-area-inset-bottom), 34px) !important;
-  }
-  /* iOS 27 上 env(safe-area-inset-top) 可能为 0，竖屏给保底高度防止图标顶进状态栏 */
-  @media (orientation: portrait) {
-    .safe-area-top {
-      padding-top: max(env(safe-area-inset-top), 59px) !important;
-    }
-  }
-}
-
-html.ios-pwa,
-html.ios-pwa body,
-html.ios-pwa #root {
-  background-color: #000;
-}
-
-html.ios-pwa .safe-area-top {
-  background: #000 !important;
-}
-
-/* 全局固定纯黑顶栏：路由切换 / 未包 SafeArea 的页面也不会露出浅色导致毛玻璃透出 */
-html.ios-pwa::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: max(env(safe-area-inset-top), 59px);
-  background: #000;
-  z-index: 900;
-  pointer-events: none;
-}
-
-html.ios-pwa .safe-area-bottom {
-  background: #fff !important;
-}
-
-html.ios-pwa .safe-area-bottom[data-auto-bot='1'] {
-  padding-bottom: max(env(safe-area-inset-bottom), 34px) !important;
-}
-
-@media (orientation: portrait) {
-  html.ios-pwa .safe-area-top {
-    padding-top: max(env(safe-area-inset-top), 59px) !important;
-  }
-}
-
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
