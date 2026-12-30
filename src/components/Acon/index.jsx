@@ -1,4 +1,4 @@
-import Icon, { RightOutlined } from '@ant-design/icons'
+import Icon, { RightOutlined,PlusCircleOutlined,SmileOutlined } from '@ant-design/icons'
 import { browser } from '@/utils';
 
 import svgSystem from '@/theme/icon/system.svg?react'
@@ -28,6 +28,7 @@ import {
   Upload,
   Copy,
   X,
+  Ellipsis,
   UserRound,
   Loader,
   Plus,
@@ -70,6 +71,9 @@ import {
   Puzzle,
   Database,
   Group,
+  Wifi,
+  Volume2,
+  
   LayoutList,
   Component,
   List,
@@ -147,6 +151,10 @@ const Map = {
   ScanLine,
   Link,
   Plus,
+  Ellipsis,
+  Wifi,
+  Volume2,
+  SmileOutlined,
 
   Check,
   CopyMinus,
@@ -156,6 +164,7 @@ const Map = {
   MoveLeft,
   MoveRight,
   right: RightOutlined,
+  PlusCircleOutlined,
 
   ThumbsUp,
   MessageCircleMore,
@@ -218,6 +227,8 @@ const Map = {
   person,
   pixiv,
   videoBroken,
+  expression,
+  voice,
 }
 
 const Wrap = styled.span`

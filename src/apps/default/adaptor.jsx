@@ -401,6 +401,7 @@ export const VIEW_OF = {
   [RESOURCE_TYPE.GALLERY]: 'gallery',
   [RESOURCE_TYPE.POST]: 'post',
   [RESOURCE_TYPE.USER]: 'user',
+  [RESOURCE_TYPE.COMPILATIONS]: 'compilations',
   [RESOURCE_TYPE.COMPILATION]: 'compilation',
   [RESOURCE_TYPE.SUBSCRIPTION]: 'channel',
 };

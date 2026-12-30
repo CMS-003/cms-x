@@ -353,16 +353,16 @@ export function AvatarLeftTextRightAction({ avatar, title, brief, meta, action, 
   );
 }
 
-export function Dynamic({ title, cover, brief, meta, onClick, style = {}, user }) {
+export function Dynamic({ item, title, cover, brief, meta, onClick, style = {}, user }) {
   return (
     <div
       style={{ ...root, backgroundColor: '#efefef', flexDirection: 'column', alignItems: 'center', gap: 5, padding: 10, ...style, borderRadius: 0 }}
       onClick={onClick}
     >
-      <div style={{ display: 'flex', 'flexDirection': 'row', width: '100%' }}>
-        <div style={{ ...coverBase(user?.avatar), width: 40, height: 40, borderRadius: '50%', flexShrink: 0 }} />
+      <div style={{ display: 'flex', 'flexDirection': 'row', width: '100%', alignItems: 'center' }}>
+        <div style={{ ...coverBase(item?.user?.avatar), width: 30, height: 30, borderRadius: '50%', flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', paddingLeft: 10 }}>
-          <div style={{ ...titleStyle, WebkitLineClamp: 1 }}>{user?.name || 'None'}</div>
+          <div style={{ ...titleStyle, WebkitLineClamp: 1 }}>{item?.user?.name || 'None'}</div>
           {meta ? <div style={metaStyle}>{meta}</div> : null}
         </div>
       </div>

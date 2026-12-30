@@ -80,11 +80,15 @@ const Avatar = styled.div`
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  width: 30px;
 `
 const TxtOmit = styled.div`
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  margin-left: 5px;
 `
 function CommentReply({ comment }) {
   const local = useLocalObservable(() => ({
@@ -152,7 +156,7 @@ function CommentReply({ comment }) {
 function Recommend({ recommends, style = {} }) {
   return <Observer>{() => (<FullHeight style={style}>
     <div style={{ fontSize: 16, fontWeight: 600, margin: '10px 10px 0' }}>推荐</div>
-    <div style={{ flex: 1, overflow: 'auto' }}>
+    <div>
       <PageList
         disabled={true}
         display="lprt"
@@ -277,12 +281,14 @@ export default function VideoPage(props) {
   useEffect(() => {
     getDetail();
     return () => {
-      apis.createHistory({
-        res_id: props.id,
-        res_type: local.resource.type,
-        total: local.resource.size,
-        watched: local.latest_time,
-      })
+      if (store.user.isLogin && local.resource) {
+        apis.createHistory({
+          res_id: props.id,
+          res_type: local.resource.type,
+          total: local.resource.size,
+          watched: local.latest_time,
+        })
+      }
     }
   }, [getDetail])
   return <Observer>{() => (
@@ -339,9 +345,6 @@ export default function VideoPage(props) {
                           router.pushView('user', { id: local.resource.uid })
                         }
                       }}>
-                        <div style={{ position: 'relative', padding: 5 }}>
-                          {/* <Avatar style={{ backgroundImage: `url('${v.avatar}')` }} /> */}
-                        </div>
                         <TxtOmit>{local.resource.uname}</TxtOmit>
                       </ItemWrap>
                       <span>{dayjs(local.resource.publishedAt).format('YYYY年MM月日DD HH:mm')}</span>
@@ -383,7 +386,7 @@ export default function VideoPage(props) {
                           <ItemWrap key={actor._id} onClick={() => {
                             router.pushView('user', { id: actor._id })
                           }}>
-                            <div style={{ position: 'relative', padding: 5 }}>
+                            <div style={{ position: 'relative', }}>
                               {actor.avatar && <Avatar style={{ backgroundImage: `url('${actor.avatar}')` }} />}
                             </div>
                             <TxtOmit>{actor.name}</TxtOmit>

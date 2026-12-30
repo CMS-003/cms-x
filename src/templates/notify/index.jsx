@@ -74,7 +74,7 @@ export default function Notify({ template }) {
             renderItems={(items) => {
               return items.map(item => (
                 <FullWidth key={item._id} style={{ padding: '8px 0' }} onClick={() => {
-                  router.pushView('chat', { id: item.chat_id })
+                  router.pushView('chat', { id: item.friend_id })
                 }}>
                   <FullWidthFix>
                     <Badge content={item.setting.mute ? (item.unread ? Badge.dot : null) : (item.unread ? item.unread : null)} wrapperStyle={{ marginRight: 5 }} style={{ marginRight: 5, marginTop: 10 }}>

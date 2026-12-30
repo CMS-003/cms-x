@@ -125,9 +125,9 @@ export default function ChatPage(props) {
     }
   }, [])
   return <Observer>{() => (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 'var(--dvh)', }}>
-      <SafeArea bot={local.focused ? '0' : 'env(safe-area-inset-bottom)'} height={local.focused ? 'var(--dvh)' : ''}>
-        <Nav title={local.chat ? local.chat.friend.nickname : ''} right={<Acon icon="more" />} />
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '100dvh', }}>
+      <SafeArea bot={local.focused ? '0' : 'env(safe-area-inset-bottom)'} height={local.focused ? '100dvh' : ''}>
+        <Nav title={local.chat ? local.chat.friend.nickname : ''} right={<Acon icon="Ellipsis" />} />
         <FullHeightAuto style={{ display: 'flex', flexDirection: 'column', padding: '0 10px', overflow: 'auto', backgroundPosition: 'center center', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundImage: `url('${local.chat ? local.chat.setting.background : ''}')` }}>
           {local.messages.map((msg, i) => {
             const isSelf = msg.user_id === store.user.info._id;
@@ -145,7 +145,7 @@ export default function ChatPage(props) {
           })}
         </FullHeightAuto>
         <FullWidth style={{ padding: 5, borderTop: '0.5px solid #e2e2d2' }}>
-          <Acon icon="voice" />
+          <Acon icon="MessageCircleMore" />
           <Input style={{ backgroundColor: '#fff', borderRadius: 5, marginLeft: 5, padding: '0 6px' }}
             ref={inputRef}
             onCompositionStart={() => {
@@ -181,8 +181,8 @@ export default function ChatPage(props) {
                 })
               }
             }} />
-          <Acon icon="expression" outerStyle={{ margin: '0 5px' }} />
-          <Acon icon="PlusCircleOutlined" size={26} />
+          <Acon icon="SmileOutlined" outerStyle={{ margin: '0 5px' }} />
+          <Acon icon="CirclePlus" size={26} />
         </FullWidth>
       </SafeArea>
     </div>

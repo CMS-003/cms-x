@@ -68,6 +68,7 @@ export default function Followee({ template }) {
   const router = useRouter();
   const local = useLocalObservable(() => ({
     page: 1,
+    next: '',
     size: 20,
     followees: [],
     items: [],
@@ -99,16 +100,16 @@ export default function Followee({ template }) {
     try {
       local.setData('loading', true)
       const resp = await shttp({
-        url: `/gw/user/timeline?page=${local.page}&size=${local.size}`,
+        url: `/gw/user/timeline?cursor=${local.next || ''}&size=${local.size}`,
       });
       if (resp.code === 0) {
         local.setData('hasMore', resp.data.list.length === local.size)
-        if (local.page === 1) {
+        if (!local.next) {
           local.setData('items', resp.data.list);
         } else {
           local.setData('items', local.items.concat(resp.data.list));
         }
-
+        local.setData('next', resp.data.next)
       } else {
         local.setData('hasMore', false)
       }
@@ -153,7 +154,7 @@ export default function Followee({ template }) {
           display="dynamic"
           style={{ padding: 0 }}
           onRefresh={async () => {
-            local.setData('page', 1)
+            local.setData('next', '')
             local.setData('loading', true)
             await getList();
             local.setData('loading', false)
@@ -162,7 +163,7 @@ export default function Followee({ template }) {
             if (local.loading || !local.hasMore) {
               return;
             }
-            local.setData('page', local.page + 1)
+            // local.setData('page', local.page + 1)
             local.setData('loading', true)
             await getList();
             local.setData('loading', false)
