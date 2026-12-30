@@ -61,7 +61,9 @@ export default function GalleryPage(props) {
             <MediaStrip
               images={images}
               videos={videos}
-              onPreview={index => ImageViewer.Multi.show({ images, defaultIndex: index })}
+              onPreview={index => ImageViewer.Multi.show({
+                images, defaultIndex: index, classNames: { mask: 'post-media-viewer-mask' },
+              })}
             />
           </Fragment> : null}
         </FullHeightAuto>

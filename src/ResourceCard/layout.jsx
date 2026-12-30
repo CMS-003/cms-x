@@ -430,13 +430,15 @@ export function Tweet({ avatar, title, brief, meta, media = [], onClick, style =
         images={images}
         videos={videos}
         controls={false}
-        onPreview={images.length ? i => ImageViewer.Multi.show({ images, defaultIndex: i }) : null}
+        onPreview={images.length ? i => ImageViewer.Multi.show({
+          images, defaultIndex: i, classNames: { mask: 'post-media-viewer-mask' },
+        }) : null}
       />
     </div>
   );
 }
 
-/** 视频全屏预览层：点 × 或 Esc 关闭，多条视频可前后切换 */
+/** 视频全屏预览层：点 × / 遮罩空白 / Esc 关闭，多条视频可前后切换 */
 function VideoOverlay({ videos, index, onChange, onClose }) {
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose(); };
@@ -446,24 +448,28 @@ function VideoOverlay({ videos, index, onChange, onClose }) {
 
   const navBtn = {
     padding: '6px 16px', border: '1px solid rgba(255,255,255,0.4)', borderRadius: 4,
-    background: 'transparent', color: '#fff', fontSize: 14, cursor: 'pointer',
+    background: '#000', color: '#fff', fontSize: 14, cursor: 'pointer',
   };
 
   return createPortal(
     <div
       style={{
-        position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.94)',
+        position: 'fixed', inset: 0, zIndex: 9999, background: '#000',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       }}
-      onClick={e => e.stopPropagation()}
+      onClick={e => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
         onClick={e => { e.stopPropagation(); onClose(); }}
         style={{
-          position: 'absolute', top: 12, right: 12, width: 36, height: 36,
-          borderRadius: '50%', background: 'rgba(255,255,255,0.18)', color: '#fff',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 22, lineHeight: 1, cursor: 'pointer',
+          position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 12,
+          width: 44, height: 44,
+          borderRadius: '50%', background: '#222', border: '1px solid rgba(255,255,255,0.3)',
+          color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 24, lineHeight: 1, cursor: 'pointer', zIndex: 1,
         }}
       >×</div>
       <video
@@ -472,7 +478,9 @@ function VideoOverlay({ videos, index, onChange, onClose }) {
         controls
         autoPlay
         playsInline
+        disablePictureInPicture
         preload="auto"
+        onClick={e => e.stopPropagation()}
         style={{ width: '100%', maxHeight: '80vh', backgroundColor: '#000', objectFit: 'contain' }}
       />
       {videos.length > 1 ? (

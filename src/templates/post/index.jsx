@@ -100,7 +100,9 @@ export default function PostPage(props) {
             <MediaStrip
               images={images}
               videos={videos}
-              onPreview={index => ImageViewer.Multi.show({ images, defaultIndex: index })}
+              onPreview={index => ImageViewer.Multi.show({
+                images, defaultIndex: index, classNames: { mask: 'post-media-viewer-mask' },
+              })}
             />
             {tags.length ? <FullWidth style={{ alignItems: 'baseline', overflow: 'auto', margin: 10 }}>
               <Space>

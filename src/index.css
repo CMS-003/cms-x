@@ -67,6 +67,11 @@ img {
   display: none;
 }
 
+/* 帖子媒体全屏预览：不透明纯黑背景（覆盖 antd-mobile ImageViewer 的 0.75 半透明遮罩） */
+.post-media-viewer-mask {
+  background: #000 !important;
+}
+
 /* 底部菜单 */
 .adm-tab-bar-wrap {
   border-top: 1px solid #eee;
