@@ -129,3 +129,102 @@ export function mapFields(raw, mapping) {
   });
   return result;
 }
+
+/**
+ * 把媒体条目（字符串或 {path}/{url}/{src}）解析成完整 URL。
+ * 绝对地址原样返回，相对地址拼 line。空值统一返回 ''。
+ *
+ * @param {any} raw
+ * @param {string} [line] 媒体服务器前缀
+ * @returns {string}
+ */
+export function mediaUrl(raw, line = '') {
+  if (!raw) return '';
+  const url = typeof raw === 'string' ? raw : (raw.path || raw.url || raw.src || '');
+  if (!url) return '';
+  return /^(https?:)?\/\//.test(url) ? url : line + url;
+}
+
+/**
+ * 从 post / gallery 资源里解析出「图片在前、视频在后」的完整媒体地址。
+ * images / videos 可能缺失、为 null、非数组，或元素是字符串，这里统一兜底。
+ *
+ * @param {any} resource
+ * @param {string} [imageLine]
+ * @param {string} [videoLine]
+ * @returns {{ images: string[], videos: string[] }}
+ */
+export function splitPostMedia(resource = {}, imageLine = '', videoLine = '') {
+  const src = value => (Array.isArray(value) ? value : []);
+  return {
+    images: src(resource && resource.images).map(v => mediaUrl(v, imageLine)).filter(Boolean),
+    videos: src(resource && resource.videos).map(v => mediaUrl(v, videoLine)).filter(Boolean),
+  };
+}
+
+/** 帖子媒体详情缓存（列表摘要接口不带 images/videos，补拉一次后复用） */
+const postMediaCache = new Map();
+
+/**
+ * 列表摘要接口（如 search-by-query / user/history / user/collect）里的 posts 不带
+ * images/videos，这里按 _id 补拉详情，把媒体回填到列表项上供推特卡片横滚展示。
+ * 只对确实缺媒体的 post 发请求，非 post 原样返回；失败静默兜底，不阻塞列表渲染。
+ *
+ * @param {any[]} items
+ * @param {(id: string) => Promise<any>} fetchDetail 通常是 id => apis.getResourceDetail(id)
+ * @returns {Promise<any[]>}
+ */
+export async function enrichPostMedia(items, fetchDetail) {
+  if (!Array.isArray(items) || !items.length) return items;
+  const isPost = item => {
+    const type = item && (item.res_type || item.resource_type || item.type);
+    return type === 'posts' || type === 'post' || type === 11;
+  };
+  const need = items.filter(item =>
+    isPost(item) && item && item._id &&
+    !Array.isArray(item.images) && !Array.isArray(item.videos)
+  );
+  if (!need.length) return items;
+
+  const filled = await Promise.all(need.map(async item => {
+    const id = item._id;
+    let media = postMediaCache.get(id);
+    if (!media) {
+      try {
+        const resp = await fetchDetail(id);
+        if (resp && resp.code === 0 && resp.data) {
+          media = { images: resp.data.images, videos: resp.data.videos };
+          if (postMediaCache.size >= 300) postMediaCache.delete(postMediaCache.keys().next().value);
+          postMediaCache.set(id, media);
+        }
+      } catch (e) {
+        // 详情拉取失败时保持原摘要，不阻塞列表
+      }
+    }
+    return media ? { ...item, ...media } : item;
+  }));
+
+  const byId = new Map(filled.map(item => [item._id, item]));
+  return items.map(item => (item && byId.has(item._id)) ? byId.get(item._id) : item);
+}
+
+/**
+ * 去掉正文里的 HTML 标签并还原常见实体，供推特卡片纯文本截取使用。
+ *
+ * @param {any} html
+ * @returns {string}
+ */
+export function htmlToText(html) {
+  if (!html || typeof html !== 'string') return '';
+  const withBreaks = html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|tr)>/gi, '\n');
+  const entities = {
+    '&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'",
+  };
+  const text = typeof DOMParser !== 'undefined'
+    ? new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent || ''
+    : withBreaks.replace(/<[^>]+>/g, '')
+      .replace(/&(nbsp|amp|lt|gt|quot|#39);/gi, entity => entities[entity.toLowerCase()] || entity);
+  return text.replace(/\n{2,}/g, '\n').trim();
+}

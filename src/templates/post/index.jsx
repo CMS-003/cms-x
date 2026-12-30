@@ -2,8 +2,10 @@ import { Fragment, useCallback, useEffect } from "react";
 import { runInAction } from "mobx";
 import { Observer, useLocalObservable } from "mobx-react-lite";
 import { apis, readableTime, useRouter, store } from '@/global.js';
-import { Space, Tag } from "antd-mobile";
+import { Space, Tag, ImageViewer } from "antd-mobile";
 import { Acon, Nav, SafeArea, FullHeight, FullHeightAuto, FullHeightFix, FullWidth } from "@/components";
+import { MediaStrip } from "@/ResourceCard/layout";
+import { splitPostMedia } from "@/utils";
 import styled from "styled-components";
 
 const Title = styled.h1`
@@ -70,7 +72,10 @@ export default function PostPage(props) {
   useEffect(() => {
     getDetail();
   }, [getDetail])
-  return <Observer>{() => (
+  return <Observer>{() => {
+    const { images, videos } = splitPostMedia(local.resource, store.app.imageLine, store.app.videoLine);
+    const tags = (local.resource && local.resource.tags) || [];
+    return (
     <SafeArea topBGC="lightblue" bot={0}>
       <FullHeight>
         <FullHeightFix>
@@ -92,15 +97,14 @@ export default function PostPage(props) {
               &nbsp;发布于&nbsp;{readableTime(new Date(local.resource.publishedAt))}
             </span>
             <p style={{ padding: '0 10px' }} dangerouslySetInnerHTML={{ __html: local.resource.content }}></p>
-            {local.resource.images.map(image => (
-              <img key={image._id} src={store.app.imageLine + image.path} style={{ width: '100%' }} alt="" />
-            ))}
-            {local.resource.videos.map(video => (
-              <video key={video._id} src={store.app.videoLine + video.path} playsInline={true} controls style={{ width: '100%' }} />
-            ))}
-            {local.resource.tags.length ? <FullWidth style={{ alignItems: 'baseline', overflow: 'auto', margin: 10 }}>
+            <MediaStrip
+              images={images}
+              videos={videos}
+              onPreview={index => ImageViewer.Multi.show({ images, defaultIndex: index })}
+            />
+            {tags.length ? <FullWidth style={{ alignItems: 'baseline', overflow: 'auto', margin: 10 }}>
               <Space>
-                {(local?.resource?.tags || []).map(tag => (
+                {tags.map(tag => (
                   <Tag key={tag} round color='#2db7f5' style={{ padding: '4px 6px' }}>
                     {tag}
                   </Tag>
@@ -111,5 +115,6 @@ export default function PostPage(props) {
         </FullHeightAuto>
       </FullHeight>
     </SafeArea>
-  )}</Observer>
+    );
+  }}</Observer>
 }

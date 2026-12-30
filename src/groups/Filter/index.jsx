@@ -5,7 +5,7 @@ import { Observer, useLocalObservable } from 'mobx-react-lite';
 import styled from 'styled-components';
 import { apis } from '@/global.js';
 import { PageList, FullHeightFix } from '@/components';
-import { isLandscape, mapFields } from '@/utils';
+import { isLandscape, mapFields, enrichPostMedia } from '@/utils';
 import { useQuery } from '@/contexts';
 import events from '@/utils/event';
 
@@ -83,7 +83,9 @@ export default function CFilter({ self }) {
       const resp = !isEmpty(toJS(self.widget.mapping)) ? mapFields(raw, self.widget.mapping) : raw;
       if (resp.code === 0) {
         const { items = [], size } = resp.data || {};
-        local.page === 1 ? local.setResources(items) : local.setResources(local.resources.concat(items))
+        // 列表摘要里的 posts 不带 images/videos，补拉详情媒体后卡片才能显示横滚资源
+        const enriched = await enrichPostMedia(items, id => apis.getResourceDetail(id));
+        local.page === 1 ? local.setResources(enriched) : local.setResources(local.resources.concat(enriched))
         local.setData('hasMore', items.length === local.size)
       }
     } catch (e) {

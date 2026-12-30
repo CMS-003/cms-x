@@ -34,7 +34,7 @@ import { Button } from 'antd-mobile';
 import { useRouter } from '@/contexts';
 import store from '@/store';
 import apis from '@/apis';
-import { readableTime, formatDuration } from '@/utils';
+import { readableTime, formatDuration, htmlToText, mediaUrl } from '@/utils';
 import ResourceCard from '@/ResourceCard';
 import { LAYOUT } from '@/ResourceCard/layout';
 
@@ -350,11 +350,14 @@ const updatedText = item => {
   return date ? `更新于 ${readableTime(date)}` : '';
 };
 
-/** 从 item 里抽出图片 / 视频，供 post 动态的横向滚动布局使用 */
-const postMedia = item => [
-  ...(item.images || []).map(img => ({ type: 'image', src: imageUrl(img && (img.path || img.url)) })),
-  ...(item.videos || []).map(v => ({ type: 'video', src: videoUrl(v && (v.path || v.url)) })),
-].filter(media => media.src);
+/** 从 item 里抽出图片 / 视频，供 post 推特卡片使用（images / videos 可缺失，元素可为字符串或对象） */
+const postMedia = item => {
+  const list = value => (Array.isArray(value) ? value : []);
+  return [
+    ...list(item && item.images).map(img => ({ type: 'image', src: mediaUrl(img, store.app.imageLine) })),
+    ...list(item && item.videos).map(v => ({ type: 'video', src: mediaUrl(v, store.app.videoLine) })),
+  ].filter(media => media.src);
+};
 
 /**
  * 关注按钮：状态取资源上的 `counted.followed`，点击调关注 / 取消关注接口。
@@ -407,18 +410,22 @@ export const VIEW_OF = {
 };
 
 /**
- * 解析资源类型：`resource_type` > 旧数字 `type` > 形状推断 > article。
+ * 解析资源类型：`res_type` / `resource_type` > 旧数字 `type` > 形状推断 > article。
+ * 兼容 `'post'` 与 `'posts'` 两种写法（枚举值统一为 `RESOURCE_TYPE.POST`）。
  *
  * @param {any} item
  * @returns {string|null}
  */
 export function resolveType(item) {
   if (!item) return null;
-  if (item.res_type) return item.res_type;
-  const type = item.res_type || item.type;
+  const type = item.res_type || item.resource_type;
+  if (type === 'post') return RESOURCE_TYPE.POST;
+  if (type) return type;
   // if (item.type != null && LEGACY_TYPE[item.type]) return LEGACY_TYPE[item.type];
+  // 旧历史接口的动态用数字 type=11，其它数字类型维持原样不动
+  if (item.type === 11) return RESOURCE_TYPE.POST;
   // if (Array.isArray(item.images) || Array.isArray(item.videos)) return RESOURCE_TYPE.POST;
-  if (['movie', 'anime', 'video'].includes(type)) return 'video';
+  if (['movie', 'anime', 'video'].includes(item.type)) return 'video';
   return item.type;
 }
 
@@ -468,13 +475,15 @@ export const adapters = {
     getMeta: item => authorText(item),
   }),
 
-  /** 动态：作者 + 发布时间 + 正文 + 图片/视频横向滚动 */
+  /** 动态（推特卡片）：头像 + 昵称 + 时间 + 正文 + 图片/视频 */
   [RESOURCE_TYPE.POST]: create({
-    getTitle: item => item.title || item.content || '',
-    getBrief: () => '',
+    getTitle: item => item.uname || item.source || item.author || item.nickname || '',
+    getBrief: item => htmlToText(item.content) || htmlToText(item.title) || item.brief || '',
     getCover: () => '',
     getCovers: () => [],
-    getMeta: item => join([item.uname || item.author, deviceText(item), recordTimeText(item) || publishedText(item)]),
+    getAvatar: item => imageUrl(item.avatar || item.icon || (item.user && item.user.avatar)),
+    // 历史列表用 watchedAt，普通列表用发布时间；帖子卡片不显示观看进度
+    getMeta: item => recordTimeText(item) || publishedText(item),
     getMedia: postMedia,
   }),
 
@@ -544,7 +553,7 @@ export function getAdapter(item, display, type = resolveType(item)) {
  * 规则：
  * - 关注列表（带 `counted.followed`）-> 左圆形头像 + 中标题/描述 + 右关注按钮
  * - `display === 'banner'`         -> banner 卡片
- * - 动态 post                       -> 正文 + 图片/视频横向滚动
+ * - 动态 post                       -> 推特卡片（头像/昵称/时间 + 正文 + 图片网格/视频）
  * - `display === 'card' | 'half' | 'history'` -> 上图下文（横向卡片列表）
  * - `display === 'lprt'`           -> 左文右图（显式列表形态）
  * - 其余按 display_type：4 无图 -> 纯文字；5 大图 -> 上文下图；6 三图 -> 三图；
@@ -564,7 +573,7 @@ export function resolveLayout(item, display, type = resolveType(item)) {
 
   if (display === 'banner') return LAYOUT.BANNER;
 
-  if (type === RESOURCE_TYPE.POST) return LAYOUT.MEDIA_SCROLL;
+  if (type === RESOURCE_TYPE.POST) return LAYOUT.TWEET;
   // card / half / history 均为「上图下文」
   if (display === 'card' || display === 'half' || display === 'history') {
     return LAYOUT.COVER_TOP_TEXT_BOTTOM;

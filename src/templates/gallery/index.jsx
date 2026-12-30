@@ -2,9 +2,11 @@ import { Fragment, useCallback, useEffect } from "react";
 import { Observer, useLocalObservable } from "mobx-react-lite";
 import { default as dayjs } from "dayjs";
 import styled from "styled-components";
-import { Space, Tag } from "antd-mobile";
+import { Space, Tag, ImageViewer } from "antd-mobile";
 import { apis, store, } from '@/global.js';
 import { Nav, SafeArea, FullHeight, FullHeightAuto, FullHeightFix, FullWidth } from "@/components";
+import { MediaStrip } from "@/ResourceCard/layout";
+import { splitPostMedia } from "@/utils";
 
 const Title = styled.h1`
   font-size: 1.4em;
@@ -45,7 +47,9 @@ export default function GalleryPage(props) {
   useEffect(() => {
     getDetail();
   }, [getDetail])
-  return <Observer>{() => (
+  return <Observer>{() => {
+    const { images, videos } = splitPostMedia(local.resource, store.app.imageLine, store.app.videoLine);
+    return (
     <SafeArea>
       <FullHeight>
         <FullHeightFix>
@@ -54,9 +58,11 @@ export default function GalleryPage(props) {
         <FullHeightAuto>
           {local.resource ? <Fragment>
             <span style={{ padding: '0 8px 8px', display: 'inline-block' }}>{dayjs(local.resource.publishedAt).format('YYYY年MM月日DD HH:mm')}</span>
-            {local.resource.images.map((image, i) => (
-              <img key={i} src={store.app.imageLine + image.path} style={{ width: '100%' }} alt="" />
-            ))}
+            <MediaStrip
+              images={images}
+              videos={videos}
+              onPreview={index => ImageViewer.Multi.show({ images, defaultIndex: index })}
+            />
           </Fragment> : null}
         </FullHeightAuto>
         <FullWidth style={{ alignItems: 'baseline', overflow: 'auto', padding: 10, position: 'absolute', bottom: 0, width: '100%', boxSizing: 'border-box' }}>
@@ -70,5 +76,6 @@ export default function GalleryPage(props) {
         </FullWidth>
       </FullHeight>
     </SafeArea>
-  )}</Observer>
+    );
+  }}</Observer>
 }

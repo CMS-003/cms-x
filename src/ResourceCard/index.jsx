@@ -34,7 +34,11 @@ import layouts, { LAYOUT } from './layout';
 export default function ResourceCard({ item, adapter, layout = LAYOUT.LEFT_TEXT_RIGHT_IMAGE, display, onClick, style }) {
   if (!item || !adapter) return null;
 
-  const Layout = layouts[display] || layouts[layout] || layouts[LAYOUT.LEFT_TEXT_RIGHT_IMAGE];
+  // post 的推特卡片由类型解析决定，不能被 display 恰好等于某个布局名（如 'dynamic'）劫持掉，
+  // 否则列表里就看不到水平滚动的媒体条。
+  const Layout = layout === LAYOUT.TWEET
+    ? layouts[LAYOUT.TWEET]
+    : (layouts[display] || layouts[layout] || layouts[LAYOUT.LEFT_TEXT_RIGHT_IMAGE]);
   const call = (name, fallback) => (typeof adapter[name] === 'function' ? adapter[name](item) : fallback);
 
   return (

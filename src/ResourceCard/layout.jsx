@@ -11,6 +11,10 @@
  * 所有布局的 props 约定见下方 CardProps。
  */
 
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ImageViewer } from 'antd-mobile';
+
 /**
  * 布局统一入参。
  *
@@ -31,7 +35,23 @@
  * @property {Object} [style]
  */
 
+import styled from 'styled-components';
+
 const NO_COVER = '/images/poster/nocover.jpg';
+
+/** 隐藏滚动条的水平媒体条（内联样式写不了 ::-webkit-scrollbar） */
+const ScrollStrip = styled.div`
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  box-sizing: border-box;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+`;
 
 /** 布局名（各项目 adaptor 用它指定渲染形态） */
 export const LAYOUT = {
@@ -51,6 +71,8 @@ export const LAYOUT = {
   MEDIA_SCROLL: 'mediaScroll',
   /** 左圆形头像 + 中标题/描述 + 右操作区 —— 关注列表 */
   AVATAR_LEFT_TEXT_RIGHT_ACTION: 'avatarLeftTextRightAction',
+  /** 推特形态 —— 头像 + 昵称 + 时间 + 正文 + 图片网格/视频 —— 动态 post */
+  TWEET: 'tweet',
   DYNAMIC: 'dynamic'
 };
 
@@ -374,7 +396,173 @@ export function Dynamic({ item, title, cover, brief, meta, onClick, style = {}, 
   );
 }
 
+/**
+ * 推特形态 —— 动态 post 卡片。
+ * 头部头像/昵称/时间，正文 3 行截断；图片在前、视频在后合并成一条水平滚动条（滚动条隐藏）。
+ * 点图片或视频全屏预览（阻止冒泡，不跳详情）；点文字/昵称/空白进详情页。
+ * 无媒体时不渲染媒体区，也不显示进度与互动栏。
+ *
+ * @param {CardProps} props
+ */
+export function Tweet({ avatar, title, brief, meta, media = [], onClick, style = {} }) {
+  const list = Array.isArray(media) ? media : [];
+  const images = list.filter(m => m && m.type === 'image' && m.src).map(m => m.src);
+  const videos = list.filter(m => m && m.type === 'video' && m.src).map(m => m.src);
+  const avatarStyle = avatar
+    ? { ...coverBase(avatar), width: 32, height: 32, borderRadius: '50%', flexShrink: 0 }
+    : { width: 32, height: 32, borderRadius: '50%', backgroundColor: '#e8e8e8', flexShrink: 0 };
+
+  return (
+    <div style={{ ...root, flexDirection: 'column', gap: 8, padding: '10px 12px', ...style }} onClick={onClick}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={avatarStyle} />
+        <div style={{ ...titleStyle, WebkitLineClamp: 1, flex: 1, fontSize: 13, fontWeight: 500 }}>{title}</div>
+        {meta ? <div style={{ ...metaStyle, flexShrink: 0, fontSize: 11 }}>{meta}</div> : null}
+      </div>
+      {brief ? (
+        <div style={{
+          fontSize: 14, lineHeight: 1.45, color: '#222',
+          display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3,
+          overflow: 'hidden', wordBreak: 'break-word', whiteSpace: 'pre-wrap',
+        }}>{brief}</div>
+      ) : null}
+      <MediaStrip
+        images={images}
+        videos={videos}
+        controls={false}
+        onPreview={images.length ? i => ImageViewer.Multi.show({ images, defaultIndex: i }) : null}
+      />
+    </div>
+  );
+}
+
+/** 视频全屏预览层：点 × 或 Esc 关闭，多条视频可前后切换 */
+function VideoOverlay({ videos, index, onChange, onClose }) {
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const navBtn = {
+    padding: '6px 16px', border: '1px solid rgba(255,255,255,0.4)', borderRadius: 4,
+    background: 'transparent', color: '#fff', fontSize: 14, cursor: 'pointer',
+  };
+
+  return createPortal(
+    <div
+      style={{
+        position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.94)',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      }}
+      onClick={e => e.stopPropagation()}
+    >
+      <div
+        onClick={e => { e.stopPropagation(); onClose(); }}
+        style={{
+          position: 'absolute', top: 12, right: 12, width: 36, height: 36,
+          borderRadius: '50%', background: 'rgba(255,255,255,0.18)', color: '#fff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 22, lineHeight: 1, cursor: 'pointer',
+        }}
+      >×</div>
+      <video
+        key={index}
+        src={videos[index]}
+        controls
+        autoPlay
+        playsInline
+        preload="auto"
+        style={{ width: '100%', maxHeight: '80vh', backgroundColor: '#000', objectFit: 'contain' }}
+      />
+      {videos.length > 1 ? (
+        <div style={{ display: 'flex', gap: 24, marginTop: 16 }}>
+          <button type="button" disabled={index === 0} style={{ ...navBtn, opacity: index === 0 ? 0.35 : 1 }}
+            onClick={e => { e.stopPropagation(); onChange(index - 1); }}>上一个</button>
+          <button type="button" disabled={index === videos.length - 1}
+            style={{ ...navBtn, opacity: index === videos.length - 1 ? 0.35 : 1 }}
+            onClick={e => { e.stopPropagation(); onChange(index + 1); }}>下一个</button>
+        </div>
+      ) : null}
+    </div>,
+    document.body
+  );
+}
+
+/**
+ * 水平滚动媒体条：图片在前、视频在后合并成同一行，滚动条隐藏。
+ * 传 `onPreview` 时点图全屏预览并阻止冒泡（不触发整卡跳转）；
+ * 列表里 `controls={false}` 时视频只显示播放角标，点视频全屏预览也不跳详情；
+ * 详情页保留原生 controls。
+ */
+export function MediaStrip({ images = [], videos = [], onPreview, controls = true }) {
+  const imgs = Array.isArray(images) ? images.filter(Boolean) : [];
+  const vids = Array.isArray(videos) ? videos.filter(Boolean) : [];
+  const [videoIndex, setVideoIndex] = useState(-1);
+  useEffect(() => {
+    if (videoIndex >= vids.length) setVideoIndex(-1);
+  }, [videoIndex, vids.length]);
+  if (!imgs.length && !vids.length) return null;
+
+  return (
+    <ScrollStrip>
+      {imgs.map((src, i) => (
+        <img
+          key={`img-${i}`}
+          src={src}
+          alt=""
+          onClick={e => {
+            if (!onPreview) return;
+            e.stopPropagation();
+            onPreview(i);
+          }}
+          style={{
+            width: 120, height: 120, flexShrink: 0, borderRadius: 4,
+            objectFit: 'cover', backgroundColor: '#f2f2f2', display: 'block',
+            cursor: onPreview ? 'pointer' : 'default',
+          }}
+        />
+      ))}
+      {vids.map((src, i) => controls ? (
+        <video
+          key={`vid-${i}`}
+          src={src}
+          controls
+          playsInline
+          preload="metadata"
+          style={{
+            width: 200, height: 120, flexShrink: 0, borderRadius: 4,
+            backgroundColor: '#000', objectFit: 'cover',
+          }}
+        />
+      ) : (
+        <div
+          key={`vid-${i}`}
+          onClick={e => { e.stopPropagation(); setVideoIndex(i); }}
+          style={{
+            position: 'relative', width: 200, height: 120, flexShrink: 0,
+            borderRadius: 4, overflow: 'hidden', backgroundColor: '#000', cursor: 'pointer',
+          }}
+        >
+          <video src={src} preload="metadata" muted playsInline style={{
+            width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none',
+          }} />
+          <div style={{
+            position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+            width: 0, height: 0, borderTop: '10px solid transparent', borderBottom: '10px solid transparent',
+            borderLeft: '16px solid rgba(255,255,255,0.9)', marginLeft: 4,
+          }} />
+        </div>
+      ))}
+      {videoIndex >= 0 && vids[videoIndex] ? (
+        <VideoOverlay videos={vids} index={videoIndex} onChange={setVideoIndex} onClose={() => setVideoIndex(-1)} />
+      ) : null}
+    </ScrollStrip>
+  );
+}
+
 const layouts = {
+  [LAYOUT.TWEET]: Tweet,
   [LAYOUT.LEFT_TEXT_RIGHT_IMAGE]: LeftTextRightImage,
   [LAYOUT.COVER_TOP_TEXT_BOTTOM]: CoverTopTextBottom,
   [LAYOUT.TEXT_ONLY]: TextOnly,

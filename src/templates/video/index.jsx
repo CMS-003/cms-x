@@ -101,7 +101,7 @@ function CommentReply({ comment }) {
   const getComments = useCallback(async () => {
     try {
       local.loading = true;
-      const resp = await shttp.get(`/gw/express/comment/resource/${comment.rid}/comment/${comment._id}`)
+      const resp = await shttp.get(`/gw/message/comments/resource/${comment.rid}/comment/${comment._id}`)
       console.log(resp.data)
       if (resp.code === 0) {
         local.setComments(resp.data.list)
@@ -256,7 +256,7 @@ export default function VideoPage(props) {
   const inputRef = useRef(null)
   const getComments = useCallback(async () => {
     try {
-      const resp = await shttp.get(`/gw/express/comment/resource/${props.id}`)
+      const resp = await shttp.get(`/gw/message/comments/resource/${props.id}`)
       if (resp.code === 0) {
         local.setValue('comments', resp.data.list)
       }
@@ -266,7 +266,7 @@ export default function VideoPage(props) {
   })
   const sendComment = useCallback(async (data) => {
     try {
-      const resp = await shttp.post(`/gw/express/comment`, data)
+      const resp = await shttp.post(`/gw/message/comments`, data)
       if (resp.code === 0) {
         await getComments();
       }
