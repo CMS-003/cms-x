@@ -25,6 +25,53 @@ html, body {
   height: 100dvh;
 }
 
+/* iOS PWA：状态栏毛玻璃采样页面顶部颜色，顶栏垫片与页面底色一律纯黑 */
+@media (display-mode: standalone) {
+  html, body, #root {
+    background-color: #000;
+  }
+  .safe-area-top {
+    background: #000 !important;
+  }
+  /* 底部与白色 TabBar/页面底色衔接，避免黑底透出割裂 */
+  .safe-area-bottom {
+    background: #fff !important;
+  }
+  .safe-area-bottom[data-auto-bot='1'] {
+    padding-bottom: max(env(safe-area-inset-bottom), 34px) !important;
+  }
+  /* iOS 27 上 env(safe-area-inset-top) 可能为 0，竖屏给保底高度防止图标顶进状态栏 */
+  @media (orientation: portrait) {
+    .safe-area-top {
+      padding-top: max(env(safe-area-inset-top), 59px) !important;
+    }
+  }
+}
+
+html.ios-pwa,
+html.ios-pwa body,
+html.ios-pwa #root {
+  background-color: #000;
+}
+
+html.ios-pwa .safe-area-top {
+  background: #000 !important;
+}
+
+html.ios-pwa .safe-area-bottom {
+  background: #fff !important;
+}
+
+html.ios-pwa .safe-area-bottom[data-auto-bot='1'] {
+  padding-bottom: max(env(safe-area-inset-bottom), 34px) !important;
+}
+
+@media (orientation: portrait) {
+  html.ios-pwa .safe-area-top {
+    padding-top: max(env(safe-area-inset-top), 59px) !important;
+  }
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;

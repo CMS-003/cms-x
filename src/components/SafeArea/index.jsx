@@ -17,11 +17,15 @@ export default function SafeArea({
       height,
       boxSizing: 'border-box',
     }}>
-      <FullHeightFix style={{ paddingTop: top, background: topBGC, }} />
+      <FullHeightFix className="safe-area-top" style={{ paddingTop: top, background: topBGC, }} />
       <div style={{ flex: 1, display: 'flex', overflow: 'auto', flexDirection: 'column' }}>
         {children}
       </div>
-      <FullHeightFix style={{ paddingBottom: bot, backgroundColor: botBGC }} />
+      <FullHeightFix
+        className="safe-area-bottom"
+        data-auto-bot={bot === 'env(safe-area-inset-bottom)' ? '1' : undefined}
+        style={{ paddingBottom: bot, backgroundColor: botBGC }}
+      />
     </FullHeight>
   )}</Observer>
 }
